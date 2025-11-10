@@ -154,7 +154,10 @@ app.get('/', (req, res) => {
 </html>
   `);
 });
-
+// === PHỤC VỤ FILE HTML DASHBOARD ===
+app.get('/dashboard', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dashboard.html'));
+});
 // === KHỞI ĐỘNG SERVER ===
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {

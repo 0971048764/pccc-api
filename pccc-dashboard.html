@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PCCC - Giám sát từ xa</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+    h1 { font-size: 2.2em; margin-bottom: 20px; }
+    .value {
+      font-size: 3em;
+      font-weight: bold;
+      margin: 15px 0;
+    }
+    .temp { color: #ff6b6b; }
+    .hum { color: #4ecdc4; }
+    #history {
+      margin-top: 30px;
+      text-align: left;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 15px;
+      border-radius: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 0.9em;
+    }
+    button {
+      margin-top: 20px;
+      padding: 12px 24px;
+      font-size: 1.1em;
+      background: #fff;
+      color: #667eea;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover { background: #f0f0f0; transform: scale(1.05); }
+    .loading { color: #ffd93d; font-style: italic; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>PCCC - GIÁM SÁT TỪ XA</h1>
+
+    <div>
+      <div>Nhiệt độ: <span id="temp" class="value temp">--°C</span></div>
+      <div>Độ ẩm: <span id="hum" class="value hum">--%</span></div>
+    </div>
+
+    <button onclick="loadData()">Cập nhật ngay</button>
+
+    <div id="history">
+      <div class="loading">Đang tải lịch sử...</div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://pccc-api.onrender.com';
+
+    // Tự động cập nhật mỗi 10 giây
+    setInterval(loadData, 10000);
+    loadData(); // Lần đầu
+
+    async function loadData() {
+      try {
+        // Gọi API lấy dữ liệu mới nhất
+        const latestRes = await fetch(`${API_URL}/api/latest`);
+        const latest = await latestRes.json();
+
+        if (latest.temp !== null) {
+          document.getElementById('temp').textContent = latest.temp + '°C';
+          document.getElementById('hum').textContent = latest.hum + '%';
+        }
+
+        // Gọi API lấy lịch sử
+        const historyRes = await fetch(`${API_URL}/api/history`);
+        const history = await historyRes.json();
+
+        const historyEl = document.getElementById('history');
+        if (history.length > 0) {
+          historyEl.innerHTML = history.map(item => 
+            `<div>${item.time.split('T')[1].split('.')[0]} | ${item.temp}°C | ${item.hum}%</div>`
+          ).join('');
+        } else {
+          historyEl.innerHTML = '<div class="loading">Chưa có dữ liệu</div>';
+        }
+      } catch (err) {
+        document.getElementById('history').innerHTML = 
+          `<div style="color:#ff6b6b">Lỗi kết nối: ${err.message}</div>`;
+      }
+    }
+  </script>
+
+</body>
+</html>
