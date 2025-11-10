@@ -1,4 +1,6 @@
 // server.js - API Node.js cho PCCC + Realtime Dashboard
+const cors = require('cors');
+app.use(cors());
 const express = require('express');
 const mqtt = require('mqtt');
 const http = require('http');
@@ -157,6 +159,15 @@ app.get('/', (req, res) => {
 // === PHỤC VỤ FILE HTML DASHBOARD ===
 app.get('/dashboard', (req, res) => {
   res.sendFile(path.join(__dirname, 'dashboard.html'));
+});
+// PHỤC VỤ DASHBOARD HTML
+app.get('/dashboard', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dashboard.html'));
+});
+
+// Trang chủ
+app.get('/', (req, res) => {
+  res.redirect('/dashboard');
 });
 // === KHỞI ĐỘNG SERVER ===
 const PORT = process.env.PORT || 3000;
